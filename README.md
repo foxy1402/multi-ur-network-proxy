@@ -61,7 +61,10 @@ Notes:
 
 - **Account ports need no stack entries.** Account containers bind host ports
   directly, so pick a range (e.g. `25248-25257` for 10 accounts), assign one
-  port per account in the panel, and open that range in the host firewall.
+  port per account in the panel, and open that range in your cloud
+  firewall (e.g. Oracle VCN security-list ingress, one range rule).
+  No Linux iptables needed: Docker-published ports bypass the host INPUT
+  firewall, for the dashboard and account containers alike.
   Do *not* publish the range in the stack — that would occupy the ports and
   conflict with the account containers.
 - `HOST_DATA_DIR` must exactly match the left side of the `/data` volume; it is
