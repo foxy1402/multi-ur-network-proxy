@@ -1,0 +1,28 @@
+services:
+  multi-ur-network-proxy:
+    image: ghcr.io/foxy1402/multi-ur-network-proxy:latest
+    container_name: multi-ur-network-proxy
+    restart: unless-stopped
+    ports:
+      - "24629:24629"
+      # Account SOCKS5 ports are bound on the host by spawned containers,
+      # NOT by this stack - do not publish the range here or it will conflict.
+      # Just open your chosen range (e.g. 25248-25257) in the host firewall.
+    environment:
+      PORT: "24629"
+      DASHBOARD_PASSWORD: "CHANGE_ME_AT_LEAST_12_CHARS"
+      DATA_DIR: /data
+      HOST_DATA_DIR: /opt/multi-ur-network-proxy/data
+      URNET_IMAGE: ghcr.io/foxy1402/multi-ur-network-proxy-client:latest
+    volumes:
+      - /opt/multi-ur-network-proxy/data:/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    mem_limit: 256m
+    logging: {options: {max-size: "10m", max-file: "3"}}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:24629/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

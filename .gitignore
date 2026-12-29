@@ -1,0 +1,6 @@
+data/
+*.tgz
+.env
+*.png
+state.json*
+accounts/
